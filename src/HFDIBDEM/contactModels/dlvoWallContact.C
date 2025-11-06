@@ -116,6 +116,11 @@ forces solveDlvoWallContact_Sphere
                 surfDist = surfDist - radius;
                 surfDist = surfDist < dlvoInfo::getMinSurfDist() ? dlvoInfo::getMinSurfDist() : surfDist;
 
+                if (surfDist > dlvoInfo::getCutOff())
+                {
+                    break;
+                }
+
                 scalar F_VdW = A * radius / (6 * surfDist * surfDist);
                 scalar F_elec = 0;
                 try {
@@ -161,6 +166,11 @@ forces solveDlvoWallContact_Sphere
                         closestCenter = cC;
                         planePoint = pPoint;
                     }
+                }
+
+                if (mag(2 * (planePoint - closestCenter)) > dlvoInfo::getCutOff())
+                {
+                    break;
                 }
 
                 std::shared_ptr<geomModel> iBcopy(ibContact.getGeomModel().getCopy());
