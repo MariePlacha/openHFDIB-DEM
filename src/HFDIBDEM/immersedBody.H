@@ -129,6 +129,7 @@ namespace Foam
 
         // forces acting on the particle due to the dlvo theory
         forces FDlvo_;
+        scalar FDlvoAbsFx_;
 
         // forces acting on the particle due to the Brownian motion
         forces FBrownian_;
@@ -375,12 +376,20 @@ namespace Foam
         )
         {
             FDlvo_ += F;
+
+            FDlvoAbsFx_ += Foam::mag(F.F.x());   // mag(scalar) == abs(scalar)
         }
 
         // get dlvo forces
         forces& getDlvoForces()
         {
             return FDlvo_;
+        }
+
+        // get contact forces (added: per-body net contact force for offline stress virial)
+        forces& getContactForces()
+        {
+            return FContact_;
         }
 
         // set brownian forces
@@ -423,6 +432,12 @@ namespace Foam
         void resetDlvoForces()
         {
             FDlvo_.clear();
+            FDlvoAbsFx_ = 0.0;
+        }
+
+        scalar getDlvoAbsFx() const
+        {
+            return FDlvoAbsFx_;
         }
 
         void switchActiveOff(volScalarField& body);

@@ -109,7 +109,18 @@ Tuple2<forces,forces> solveDlvoContact_Sphere
     surfDist = surfDist < dlvoInfo::getMinSurfDist() ? dlvoInfo::getMinSurfDist() : surfDist;
     // Info << "surfDist: " << surfDist << endl;
 
-    scalar F_VdW = A*(cRadius*tRadius/(cRadius + tRadius))/(6*surfDist*surfDist);
+    // Exact non-retarded Hamaker VdW force (two spheres, general R1!=R2),
+    // replaces the near-contact point-approximation A*R_eff/(6h^2) (valid
+    // only for surfDist << R). Hamaker (1937), Physica 4, 1058.
+    scalar b_ctr = cRadius + tRadius + surfDist;
+    scalar x1 = cRadius + tRadius;
+    scalar x2 = Foam::mag(cRadius - tRadius);
+    scalar F_VdW = (A/6.0) * (
+        4*cRadius*tRadius*b_ctr/Foam::sqr(b_ctr*b_ctr - x1*x1)
+        + 4*cRadius*tRadius*b_ctr/Foam::sqr(b_ctr*b_ctr - x2*x2)
+        - 2*b_ctr/(b_ctr*b_ctr - x1*x1)
+        + 2*b_ctr/(b_ctr*b_ctr - x2*x2)
+    );
     scalar F_elec = 0;
     try {
         F_elec = -recDebay * (cRadius*tRadius/(cRadius + tRadius)) * dlvoInfo::getFactorZ() * exp(-recDebay * surfDist);

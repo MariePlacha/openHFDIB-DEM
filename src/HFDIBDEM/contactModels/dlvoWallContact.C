@@ -121,7 +121,16 @@ forces solveDlvoWallContact_Sphere
                     break;
                 }
 
-                scalar F_VdW = A * radius / (6 * surfDist * surfDist);
+                // Exact non-retarded Hamaker VdW force (sphere-plane),
+                // replaces the near-contact point-approximation A*R/(6h^2)
+                // (valid only for surfDist << R). Hamaker (1937), Physica 4, 1058.
+                scalar D_wall = surfDist;
+                scalar F_VdW = (A/6.0) * (
+                    radius/(D_wall*D_wall)
+                    + radius/Foam::sqr(D_wall + 2*radius)
+                    - 1.0/D_wall
+                    + 1.0/(D_wall + 2*radius)
+                );
                 scalar F_elec = 0;
                 try {
                     F_elec = -recDebay * radius * dlvoInfo::getFactorZ() * exp(-recDebay * surfDist);

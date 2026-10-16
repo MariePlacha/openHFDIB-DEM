@@ -1382,6 +1382,12 @@ void openHFDIBDEM::updateDEM(volScalarField& body,volScalarField& refineF, volVe
                     vDlvoList_.addBodyToVList(immersedBodies_[bodyId]);
                 }
             }
+
+            Info << "-- body "<< bodyId <<" FDlvoAbsFx_: " << immersedBodies_[bodyId].getDlvoAbsFx() << endl;
+            if (mesh_.time().writeTime())
+            {
+                Info << "-- body "<< bodyId <<" FContactVec: " << immersedBodies_[bodyId].getContactForces().F << endl;
+            }
         }
     }
 
